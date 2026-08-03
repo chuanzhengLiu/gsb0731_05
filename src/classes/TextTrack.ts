@@ -36,9 +36,7 @@ export class TextTrack extends BaseTrack {
 		this._stroke = source.stroke
 		this._textBackgroundColor = source.textBackgroundColor
 		// 设置轨道信息
-		this.frameCount = 180
-		this.start = currentFrame
-		this.end = this.start + this.frameCount
+		this.setupTimeline(180, currentFrame)
 		this.calcSize()
 	}
 	get content() {
@@ -184,8 +182,6 @@ export class TextTrack extends BaseTrack {
 
 	// 生成合成对象
 	async combine(playerSize?: Size, outputRatio?: number) {
-		outputRatio = outputRatio ?? 1
-
 		const canvas = new OffscreenCanvas(this.drawWidth, this.drawHeight)
 		const ctx = canvas.getContext('2d')
 		if (!ctx) {
@@ -197,16 +193,8 @@ export class TextTrack extends BaseTrack {
 		await clip.ready
 		const spr = new OffscreenSprite(clip)
 
-		const baseFps = 30
-		const UnitFrame2μs = 1e6 / baseFps
-
-		spr.time = { offset: this.start * UnitFrame2μs, duration: this.frameCount * UnitFrame2μs }
-		spr.rect.w = this.drawWidth * outputRatio
-		spr.rect.h = this.drawHeight * outputRatio
-		if (playerSize) {
-			spr.rect.x = this.getDrawX(playerSize.width) * outputRatio
-			spr.rect.y = this.getDrawY(playerSize.height) * outputRatio
-		}
+		spr.time = this.spriteTime(this.frameCount)
+		this.applySpriteRect(spr, playerSize, outputRatio)
 
 		return spr
 	}

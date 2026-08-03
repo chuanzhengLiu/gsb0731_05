@@ -1,3 +1,5 @@
+import { getBaseFps } from './fps'
+
 // 标尺中每小格代表的宽度(根据scale的不同实时变化)
 const getGridSize = (scale: number): number => {
 	const scaleNum = new Map([
@@ -29,7 +31,7 @@ export const getGridPixel = (scale: number, frameCount: number) => {
 	let width = gridPixel * frameCount
 	if (scale < 70) {
 		// 1秒一格
-		width = width / 30
+		width = width / getBaseFps()
 	}
 	if (scale < 30) {
 		// 6秒一格
@@ -38,8 +40,8 @@ export const getGridPixel = (scale: number, frameCount: number) => {
 	return width
 }
 
-// 获取选中点的帧坐标
-export const getSelectFrame = (offsetX: number, scale: number, frameStep: number) => {
+// 获取选中点的帧坐标, frameStep 为帧步进(与视频fps同步)，默认取工程帧率
+export const getSelectFrame = (offsetX: number, scale: number, frameStep: number = getBaseFps()) => {
 	const size = getGridSize(scale)
 	if (scale < 70) {
 		// 一个单元格为 1 秒
