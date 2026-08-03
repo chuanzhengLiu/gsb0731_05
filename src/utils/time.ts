@@ -1,3 +1,5 @@
+import { fps } from './frame'
+
 /**
  * 格式化时间
  * @param seconds 秒
@@ -15,8 +17,8 @@ export const formattedDuration = (seconds: number) => {
  * @returns 格式化后的时间
  */
 export function formatPlayerTime(frameCount: number) {
-	const f = Math.round(frameCount % 30)
-	frameCount = Math.floor(frameCount / 30)
+	const f = Math.round(frameCount % fps.value)
+	frameCount = Math.floor(frameCount / fps.value)
 	const s = frameCount % 60
 	frameCount = Math.floor(frameCount / 60)
 	const m = frameCount % 60

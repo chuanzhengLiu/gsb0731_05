@@ -1,5 +1,6 @@
 export * from './other'
 export * from './math'
+export * from './frame'
 export * from './time'
 export * from './random'
 export * from './position'

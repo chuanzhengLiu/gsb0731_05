@@ -2,7 +2,7 @@
 	import { ref, computed, onMounted, onUnmounted, nextTick, watch, reactive, toRefs } from 'vue'
 	import { useResizeObserver } from '@vueuse/core'
 	import { useGlobalStore } from '@/stores'
-	import { getSelectFrame } from '@/utils'
+	import { getSelectFrame, fps } from '@/utils'
 	import { drawTimeLine, type UserConfig, type CanvasConfig } from '@/utils/TimeLine'
 
 	const props = defineProps({
@@ -14,7 +14,7 @@
 		// 步进，与视频fps同步
 		step: {
 			type: Number,
-			default: 30
+			default: () => fps.value
 		},
 		// 时间轴缩放比例
 		scale: {

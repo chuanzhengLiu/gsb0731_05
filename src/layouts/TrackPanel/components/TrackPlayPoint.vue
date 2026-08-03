@@ -1,7 +1,7 @@
 <script setup lang="ts">
 	import { computed, ref } from 'vue'
 	import { useTrackStore, usePlayerStore } from '@/stores'
-	import { getGridPixel, getSelectFrame } from '@/utils'
+	import { getGridPixel, getSelectFrame, fps } from '@/utils'
 
 	const trackStore = useTrackStore()
 	const playerStore = usePlayerStore()
@@ -31,8 +31,8 @@
 			const trackContainer = document.getElementById('track-container') as HTMLDivElement
 			// 获取相对于#timeline的偏移量
 			const rect = trackContainer.getBoundingClientRect()
-			// 默认fps为30
-			const FPS = 30
+			// 使用工程帧率
+			const FPS = fps.value
 			const frame = getSelectFrame(
 				event.pageX - offsetLine.left - rect.left,
 				trackStore.trackScale,
