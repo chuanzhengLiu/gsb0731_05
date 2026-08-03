@@ -1,15 +1,12 @@
 import { OffscreenSprite } from '@webav/av-cliper'
 import BaseTrack from './BaseTrack'
 import { videoDecoder, splitClip } from '@/utils'
+import { secondToFrame } from '@/config/timeline'
 import type { VideoSource, Size } from '@/types'
 import type { MP4Clip } from '@webav/av-cliper'
 
-const baseFps = 30
-const UnitFrame2μs = 1e6 / baseFps
-
 export class VideoTrack extends BaseTrack {
-	audio: HTMLAudioElement | null = null
-	private animationFrameId: number | null = null
+	animationFrameId: number | null = null
 
 	constructor(source: VideoSource, cutFrame: number) {
 		super('video', source.name)
@@ -18,7 +15,7 @@ export class VideoTrack extends BaseTrack {
 		this.width = source.width
 		this.height = source.height
 		// 设置轨道信息
-		this.frameCount = source.duration * 30
+		this.frameCount = secondToFrame(source.duration)
 		this.start = cutFrame || 0
 		this.end = this.start + this.frameCount
 	}
@@ -49,20 +46,6 @@ export class VideoTrack extends BaseTrack {
 		}
 	}
 
-	play(cutFrame: number) {
-		if (!this.audio) {
-			this.audio = new Audio(this.source.url)
-		}
-		if (this.audio?.paused) {
-			this.audio.currentTime = (cutFrame - this.start - this.offsetL) / 30
-			this.audio.play()
-		}
-	}
-	pause() {
-		if (this.audio && !this.audio.paused) {
-			this.audio?.pause()
-		}
-	}
 	/**
 	 * 根据cutFrame对视频进行分割
 	 * @param cutFrame 切割帧
@@ -90,8 +73,7 @@ export class VideoTrack extends BaseTrack {
 			throw new Error('clip is not ready')
 		}
 		const spr = new OffscreenSprite(clip)
-		const offset = this.start * UnitFrame2μs
-		const duration = (this.end - this.start) * UnitFrame2μs
+		const { offset, duration } = this.getSpriteTime()
 
 		spr.time = { offset, duration }
 		spr.rect.x = this.getDrawX(playerSize.width) * outputRatio

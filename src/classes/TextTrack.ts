@@ -15,6 +15,8 @@ export interface DrawRoundRectOptions {
 	scale?: number
 }
 
+const DEFAULT_TEXT_FRAME_COUNT = 180
+
 export class TextTrack extends BaseTrack {
 	source: TextSource
 	_content: string
@@ -36,7 +38,7 @@ export class TextTrack extends BaseTrack {
 		this._stroke = source.stroke
 		this._textBackgroundColor = source.textBackgroundColor
 		// 设置轨道信息
-		this.frameCount = 180
+		this.frameCount = DEFAULT_TEXT_FRAME_COUNT
 		this.start = currentFrame
 		this.end = this.start + this.frameCount
 		this.calcSize()
@@ -182,6 +184,11 @@ export class TextTrack extends BaseTrack {
 		return Promise.resolve()
 	}
 
+	// 文本轨道导出时长以自身 frameCount 为准
+	getDurationFrames(): number {
+		return this.frameCount
+	}
+
 	// 生成合成对象
 	async combine(playerSize?: Size, outputRatio?: number) {
 		outputRatio = outputRatio ?? 1
@@ -197,10 +204,7 @@ export class TextTrack extends BaseTrack {
 		await clip.ready
 		const spr = new OffscreenSprite(clip)
 
-		const baseFps = 30
-		const UnitFrame2μs = 1e6 / baseFps
-
-		spr.time = { offset: this.start * UnitFrame2μs, duration: this.frameCount * UnitFrame2μs }
+		spr.time = this.getSpriteTime()
 		spr.rect.w = this.drawWidth * outputRatio
 		spr.rect.h = this.drawHeight * outputRatio
 		if (playerSize) {

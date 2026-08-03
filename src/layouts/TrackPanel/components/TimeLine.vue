@@ -4,6 +4,7 @@
 	import { useGlobalStore } from '@/stores'
 	import { getSelectFrame } from '@/utils'
 	import { drawTimeLine, type UserConfig, type CanvasConfig } from '@/utils/TimeLine'
+	import { getFps } from '@/config/timeline'
 
 	const props = defineProps({
 		// 开始坐标
@@ -14,7 +15,7 @@
 		// 步进，与视频fps同步
 		step: {
 			type: Number,
-			default: 30
+			default: () => getFps()
 		},
 		// 时间轴缩放比例
 		scale: {
