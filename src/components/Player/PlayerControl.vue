@@ -6,7 +6,8 @@
 		formatPlayerTime,
 		preciseInterval,
 		getCurrentTrackItemList,
-		isOfCanPlayType
+		isOfCanPlayType,
+		framesToMilliseconds
 	} from '@/utils'
 
 	const props = defineProps({
@@ -25,7 +26,8 @@
 		return formatPlayerTime(trackStore.frameCount)
 	})
 	let playTimer = ref()
-	const timeStamp = 1000 / 30
+	// 单帧时长(ms)，响应帧率变化
+	const timeStamp = computed(() => framesToMilliseconds(1))
 	// 视频暂停
 	const pauseVideo = () => {
 		if (props.disable) {
@@ -61,7 +63,7 @@
 			if (store.playFrame === trackStore.frameCount) {
 				pauseVideo()
 			}
-		}, timeStamp)
+		}, timeStamp.value)
 	}
 	// 在一些操作时，需要暂停播放
 	watch(
