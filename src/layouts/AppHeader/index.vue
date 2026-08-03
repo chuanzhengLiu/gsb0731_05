@@ -7,7 +7,7 @@
 	import IconGithub from '@/components/Icons/IconGithub.vue'
 	import { useGlobalStore, useTrackStore, usePlayerStore } from '@/stores'
 	import { AudioTrack } from '@/classes'
-	import { createFileWriter } from '@/utils'
+	import { createFileWriter, fps } from '@/utils'
 	import { type Resource } from '@/types'
 
 	const globalStore = useGlobalStore()
@@ -65,6 +65,7 @@
 
 		const com = new Combinator({
 			...outputSize,
+			fps: fps.value,
 			bgColor: 'black'
 		})
 

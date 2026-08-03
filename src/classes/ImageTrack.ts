@@ -48,18 +48,8 @@ export class ImageTrack extends BaseTrack {
 		const clip = new ImgClip(frames)
 		const spr = new OffscreenSprite(clip)
 
-		const baseFps = 30
-		const UnitFrame2μs = 1e6 / baseFps
-
-		spr.time = {
-			offset: this.start * UnitFrame2μs,
-			duration: this.frameCount * UnitFrame2μs
-		}
-
-		spr.rect.w = this.drawWidth * outputRatio
-		spr.rect.h = this.drawHeight * outputRatio
-		spr.rect.x = this.getDrawX(playerSize.width) * outputRatio
-		spr.rect.y = this.getDrawY(playerSize.height) * outputRatio
+		this.applySpriteTime(spr, this.start, this.frameCount)
+		this.applySpriteRect(spr, playerSize, outputRatio)
 
 		return spr
 	}

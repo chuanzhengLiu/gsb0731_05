@@ -6,7 +6,10 @@
 		formatPlayerTime,
 		preciseInterval,
 		getCurrentTrackItemList,
-		isOfCanPlayType
+		isOfCanPlayType,
+		frame2Millisecond,
+		fps,
+		setFps
 	} from '@/utils'
 
 	const props = defineProps({
@@ -25,7 +28,6 @@
 		return formatPlayerTime(trackStore.frameCount)
 	})
 	let playTimer = ref()
-	const timeStamp = 1000 / 30
 	// 视频暂停
 	const pauseVideo = () => {
 		if (props.disable) {
@@ -56,6 +58,8 @@
 		}
 		store.isPause = false
 		playTimer.value?.cancel()
+		// 每帧步进的毫秒数按当前工程帧率实时计算
+		const timeStamp = frame2Millisecond(1)
 		playTimer.value = preciseInterval(() => {
 			store.playFrame++
 			if (store.playFrame === trackStore.frameCount) {
@@ -97,6 +101,14 @@
 	function onChangeAspectRatio(val: string) {
 		store.aspectRatio = val
 	}
+
+	// 工程帧率可选项
+	const fpsList = [24, 25, 30, 50, 60]
+	function onChangeFps(val: number) {
+		// 切换帧率前先停止播放，避免定时器仍按旧帧率步进
+		store.isPause = true
+		setFps(val)
+	}
 </script>
 
 <template>
@@ -126,9 +138,26 @@
 			</ElIcon>
 		</div>
 
-		<div class="w-22 flex items-center justify-end">
+		<div class="flex items-center justify-end gap-2">
+			<el-select
+				:model-value="fps"
+				class="w-20"
+				placeholder="帧率"
+				@change="onChangeFps"
+			>
+				<el-option
+					v-for="item in fpsList"
+					:key="item"
+					:label="`${item}fps`"
+					:value="item"
+				>
+					<span>{{ item }}fps</span>
+				</el-option>
+			</el-select>
+
 			<el-select
 				v-model="store.aspectRatio"
+				class="w-22"
 				placeholder="选择比例"
 				@change="onChangeAspectRatio"
 			>
