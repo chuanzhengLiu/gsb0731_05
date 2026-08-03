@@ -1,6 +1,7 @@
 import { ElMessage } from 'element-plus'
 import { MP4Clip, AudioClip, decodeImg } from '@webav/av-cliper'
 import { writeFile } from './file'
+import { getFps, getUnitFrame2μs, getThumbnailStepμs } from '@/config/timeline'
 import type { VideoSource } from '@/types'
 
 export interface DecodeOptions {
@@ -16,9 +17,6 @@ export interface FrameThumbnails {
 	ts: number
 }
 
-const baseFps = 30
-const UnitFrame2μs = 1e6 / baseFps
-
 interface SplitClipOptions {
 	offsetL: number
 	offsetR: number
@@ -32,10 +30,11 @@ export const splitClip = async (
 	if (offsetL === 0 && offsetR === 0) {
 		return source
 	}
-	const start = offsetL * UnitFrame2μs
+	const unitFrame2μs = getUnitFrame2μs()
+	const start = offsetL * unitFrame2μs
 	// 使用start裁剪视频
 	const clip = offsetL === 0 ? source : (await source.split(start))[1]
-	const end = (frameCount - offsetR - offsetL) * UnitFrame2μs
+	const end = (frameCount - offsetR - offsetL) * unitFrame2μs
 	return offsetR === 0 ? clip : (await clip.split(end))[0]
 }
 
@@ -54,9 +53,8 @@ interface ASR {
  * @param frame 目标帧
  */
 export const getCurSubtitle = (asr: ASR[], frame: number) => {
-	const BASE_FPS = 30
 	// 将frame转换为当前时间
-	const time = (frame * 1000) / BASE_FPS
+	const time = (frame * 1000) / getFps()
 	// 当time在beginTime和endTime之间时，返回当前字幕
 	for (let i = 0; i < asr.length; i++) {
 		const { beginTime, endTime, text } = asr[i]
@@ -114,7 +112,7 @@ class VideoDecoder {
 		 * TODO: 耗时长可以做性能优化
 		 */
 		console.time('生成缩略图耗时')
-		const thumbnails = await clip.thumbnails(50, { step: 1e6 })
+		const thumbnails = await clip.thumbnails(50, { step: getThumbnailStepμs() })
 		console.timeEnd('生成缩略图耗时')
 
 		this.#thumbnailsMap.set(source.id, thumbnails)
@@ -146,7 +144,7 @@ class VideoDecoder {
 
 		// 如果缓存中没有，则解码新帧
 		const time = this.#calculateFrameTime(frameIndex)
-		const frame = await this.#findNearestFrame(clip, time, frameIndex)
+		const frame = await this.#findNearestFrame(clip, time)
 
 		if (frame?.video) {
 			this.#updateFrameCache(cache, frameIndex, frame.video)
@@ -159,7 +157,8 @@ class VideoDecoder {
 
 	// 帧时间计算方法
 	#calculateFrameTime(frameIndex: number) {
-		return Math.max(((frameIndex - 1) / baseFps) * 1e6, (5 / baseFps) * 1e6)
+		const fps = getFps()
+		return Math.max(((frameIndex - 1) / fps) * 1e6, (5 / fps) * 1e6)
 	}
 
 	// 帧查找方法
@@ -167,7 +166,7 @@ class VideoDecoder {
 		const frame = await clip.tick(time)
 		if (!frame?.video) {
 			// 如果没找到帧,可以尝试在附近时间范围内查找
-			const searchRange = 1e6 / baseFps // 一帧的时间范围
+			const searchRange = 1e6 / getFps() // 一帧的时间范围
 			return await clip.tick(time + searchRange)
 		}
 		return frame

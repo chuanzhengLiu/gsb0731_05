@@ -2,6 +2,7 @@
 	import { computed, ref } from 'vue'
 	import { useTrackStore, usePlayerStore } from '@/stores'
 	import { getGridPixel } from '@/utils'
+	import { secondToFrame, MAX_TRACK_DURATION_SECONDS } from '@/config/timeline'
 	import type { Resource, LineCoord, AdsorptionLine } from '@/types'
 
 	const props = defineProps({
@@ -94,7 +95,7 @@
 			minStart: beforeTrack?.end ?? 0,
 			maxStart: trackItem.end - 1,
 			minEnd: trackItem.start + 1,
-			maxEnd: afterTrack?.start ?? 30 * 60 * 60
+			maxEnd: afterTrack?.start ?? secondToFrame(MAX_TRACK_DURATION_SECONDS)
 		}
 
 		if (isVA) {
@@ -102,7 +103,10 @@
 			const leftMaxWidth = trackItem.frameCount - limitData.offsetR
 			limitData.maxEnd = afterTrack
 				? Math.min(afterTrack.start, limitData.start + rightMaxWidth)
-				: Math.min(rightMaxWidth + limitData.start, 30 * 60 * 60)
+				: Math.min(
+						rightMaxWidth + limitData.start,
+						secondToFrame(MAX_TRACK_DURATION_SECONDS)
+					)
 			limitData.minStart = beforeTrack
 				? Math.max(beforeTrack.end, limitData.end - leftMaxWidth)
 				: Math.max(limitData.end - leftMaxWidth, 0)

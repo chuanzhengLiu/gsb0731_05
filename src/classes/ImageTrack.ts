@@ -3,6 +3,8 @@ import { imageDecoder } from '@/utils'
 import BaseTrack from './BaseTrack'
 import type { ImageSource, Size } from '@/types'
 
+const DEFAULT_IMAGE_FRAME_COUNT = 120
+
 export class ImageTrack extends BaseTrack {
 	url: string
 
@@ -14,7 +16,7 @@ export class ImageTrack extends BaseTrack {
 		this.width = source.width
 		this.height = source.height
 		// 设置轨道信息
-		this.frameCount = 120
+		this.frameCount = DEFAULT_IMAGE_FRAME_COUNT
 		this.start = cutFrame
 		this.end = this.start + this.frameCount
 	}
@@ -37,6 +39,11 @@ export class ImageTrack extends BaseTrack {
 		}
 	}
 
+	// 图片轨道导出时长以自身 frameCount 为准
+	getDurationFrames(): number {
+		return this.frameCount
+	}
+
 	// 生成合成对象
 	async combine(playerSize: Size, outputRatio: number) {
 		outputRatio = outputRatio ?? 1
@@ -48,13 +55,7 @@ export class ImageTrack extends BaseTrack {
 		const clip = new ImgClip(frames)
 		const spr = new OffscreenSprite(clip)
 
-		const baseFps = 30
-		const UnitFrame2μs = 1e6 / baseFps
-
-		spr.time = {
-			offset: this.start * UnitFrame2μs,
-			duration: this.frameCount * UnitFrame2μs
-		}
+		spr.time = this.getSpriteTime()
 
 		spr.rect.w = this.drawWidth * outputRatio
 		spr.rect.h = this.drawHeight * outputRatio

@@ -1,4 +1,5 @@
 import { formatTime } from '@/utils'
+import { getFps } from '@/config/timeline'
 
 export interface CanvasConfig {
 	width: number
@@ -187,8 +188,8 @@ export class TimeLine {
 			let fStart = start
 			let fCount = end - fStart
 			if (scale < 70) {
-				fStart /= 30
-				fCount /= 30
+				fStart /= getFps()
+				fCount /= getFps()
 			}
 			if (scale < 30) {
 				fStart /= 6

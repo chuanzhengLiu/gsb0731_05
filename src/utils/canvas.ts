@@ -1,4 +1,6 @@
 // 标尺中每小格代表的宽度(根据scale的不同实时变化)
+import { getFps } from '@/config/timeline'
+
 const getGridSize = (scale: number): number => {
 	const scaleNum = new Map([
 		// 切换比例：最小单位为帧
@@ -29,7 +31,7 @@ export const getGridPixel = (scale: number, frameCount: number) => {
 	let width = gridPixel * frameCount
 	if (scale < 70) {
 		// 1秒一格
-		width = width / 30
+		width = width / getFps()
 	}
 	if (scale < 30) {
 		// 6秒一格

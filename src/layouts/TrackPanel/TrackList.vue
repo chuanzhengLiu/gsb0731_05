@@ -8,6 +8,7 @@
 	import IconVideo from '@/components/Icons/IconVideo.vue'
 	import { useTrackStore, usePlayerStore } from '@/stores'
 	import { getGridPixel, getSelectFrame, formatTime, isVideo } from '@/utils'
+	import { getFps } from '@/config/timeline'
 	import type { VideoSource, InsertInfo, InsertLineInfo } from '@/types'
 
 	const trackStore = useTrackStore()
@@ -28,7 +29,7 @@
 		width: getGridPixel(trackScale.value, trackStore.frameCount) + offsetLine.right
 	}))
 
-	const defaultFps = ref(30) // 帧率
+	const defaultFps = computed(() => getFps()) // 帧率
 	const dropLineIndex = ref(-1) // 目标行
 	const insertBefore = ref(true) // 之前插入还是之后插入
 	let mainIndex = ref(0) // main 行下标
@@ -225,8 +226,8 @@
 		const left = fixPosition.left || style.left
 		const right = fixPosition.right || style.right
 
-		const start = fixPosition.start || getSelectFrame(left, trackStore.trackScale, 30)
-		const end = fixPosition.end || getSelectFrame(right, trackStore.trackScale, 30)
+		const start = fixPosition.start || getSelectFrame(left, trackStore.trackScale, getFps())
+		const end = fixPosition.end || getSelectFrame(right, trackStore.trackScale, getFps())
 
 		if (!elem) {
 			return { insertIndex, itemIndex: 0, isNewLine, left, right, start, end }
@@ -327,9 +328,9 @@
 		let dragInfo = trackStore.dragData.dataInfo
 		const startFrame = Math.max(
 			fixPosition.right !== 0
-				? getSelectFrame(insertInfo.right, trackStore.trackScale, 30) -
+				? getSelectFrame(insertInfo.right, trackStore.trackScale, getFps()) -
 						(dragInfo.end - dragInfo.start)
-				: getSelectFrame(insertInfo.left, trackStore.trackScale, 30),
+				: getSelectFrame(insertInfo.left, trackStore.trackScale, getFps()),
 			0
 		)
 
