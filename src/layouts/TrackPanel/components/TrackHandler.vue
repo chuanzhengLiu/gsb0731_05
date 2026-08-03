@@ -3,6 +3,7 @@
 	import { useTrackStore, usePlayerStore } from '@/stores'
 	import { getGridPixel } from '@/utils'
 	import type { Resource, LineCoord, AdsorptionLine } from '@/types'
+	import { getMaxFrameCount } from '@/constants/track'
 
 	const props = defineProps({
 		isActive: Boolean,
@@ -94,7 +95,7 @@
 			minStart: beforeTrack?.end ?? 0,
 			maxStart: trackItem.end - 1,
 			minEnd: trackItem.start + 1,
-			maxEnd: afterTrack?.start ?? 30 * 60 * 60
+			maxEnd: afterTrack?.start ?? getMaxFrameCount()
 		}
 
 		if (isVA) {
@@ -102,7 +103,7 @@
 			const leftMaxWidth = trackItem.frameCount - limitData.offsetR
 			limitData.maxEnd = afterTrack
 				? Math.min(afterTrack.start, limitData.start + rightMaxWidth)
-				: Math.min(rightMaxWidth + limitData.start, 30 * 60 * 60)
+				: Math.min(rightMaxWidth + limitData.start, getMaxFrameCount())
 			limitData.minStart = beforeTrack
 				? Math.max(beforeTrack.end, limitData.end - leftMaxWidth)
 				: Math.max(limitData.end - leftMaxWidth, 0)

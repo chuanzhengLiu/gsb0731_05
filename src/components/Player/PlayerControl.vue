@@ -8,6 +8,7 @@
 		getCurrentTrackItemList,
 		isOfCanPlayType
 	} from '@/utils'
+	import { useFps, setFps } from '@/constants/track'
 
 	const props = defineProps({
 		disable: {
@@ -17,6 +18,7 @@
 	})
 	const store = usePlayerStore()
 	const trackStore = useTrackStore()
+	const fps = useFps()
 
 	const playTime = computed(() => {
 		return formatPlayerTime(store.playFrame)
@@ -25,8 +27,8 @@
 		return formatPlayerTime(trackStore.frameCount)
 	})
 	let playTimer = ref()
-	const timeStamp = 1000 / 30
-	// 视频暂停
+	const timeStamp = computed(() => 1000 / fps.value)
+
 	const pauseVideo = () => {
 		if (props.disable) {
 			return
@@ -44,9 +46,6 @@
 		})
 	}
 
-	/**
-	 * 开始播放
-	 */
 	function startPlay() {
 		if (props.disable) {
 			return
@@ -61,9 +60,9 @@
 			if (store.playFrame === trackStore.frameCount) {
 				pauseVideo()
 			}
-		}, timeStamp)
+		}, timeStamp.value)
 	}
-	// 在一些操作时，需要暂停播放
+
 	watch(
 		() => store.isPause,
 		() => {
@@ -76,7 +75,6 @@
 		() => store.playFrame,
 		() => {
 			if (!store.isPause) {
-				// 播放声音，查询当前帧的数据
 				const trackItemList = getCurrentTrackItemList(
 					trackStore.trackList,
 					store.playFrame,
@@ -89,13 +87,25 @@
 		}
 	)
 
+	watch(fps, () => {
+		if (!store.isPause) {
+			startPlay()
+		}
+	})
+
 	const aspectRatioList = [
 		{ label: '16:9', value: '16:9' },
 		{ label: '9:16', value: '9:16' }
 	]
 
+	const fpsList = [24, 25, 30, 60]
+
 	function onChangeAspectRatio(val: string) {
 		store.aspectRatio = val
+	}
+
+	function onChangeFps(val: number) {
+		setFps(val)
 	}
 </script>
 
@@ -126,10 +136,26 @@
 			</ElIcon>
 		</div>
 
-		<div class="w-22 flex items-center justify-end">
+		<div class="flex items-center justify-end gap-2">
+			<el-select
+				v-model="fps"
+				placeholder="帧率"
+				size="small"
+				class="w-16"
+				@change="onChangeFps"
+			>
+				<el-option
+					v-for="item in fpsList"
+					:key="item"
+					:label="`${item}fps`"
+					:value="item"
+				/>
+			</el-select>
 			<el-select
 				v-model="store.aspectRatio"
 				placeholder="选择比例"
+				size="small"
+				class="w-20"
 				@change="onChangeAspectRatio"
 			>
 				<el-option

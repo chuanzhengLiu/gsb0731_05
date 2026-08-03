@@ -2,9 +2,11 @@
 	import { computed, ref } from 'vue'
 	import { useTrackStore, usePlayerStore } from '@/stores'
 	import { getGridPixel, getSelectFrame } from '@/utils'
+	import { useFps } from '@/constants/track'
 
 	const trackStore = useTrackStore()
 	const playerStore = usePlayerStore()
+	const fps = useFps()
 
 	const offsetLine = {
 		left: 10
@@ -31,12 +33,10 @@
 			const trackContainer = document.getElementById('track-container') as HTMLDivElement
 			// 获取相对于#timeline的偏移量
 			const rect = trackContainer.getBoundingClientRect()
-			// 默认fps为30
-			const FPS = 30
 			const frame = getSelectFrame(
 				event.pageX - offsetLine.left - rect.left,
 				trackStore.trackScale,
-				FPS
+				fps.value
 			)
 
 			const targetFrame = frame - 1
