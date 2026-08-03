@@ -28,14 +28,12 @@ export class TextTrack extends BaseTrack {
 		super('text', '文本')
 		this.source = source
 
-		// 设置文本信息
 		this._content = source.content
 		this._fontSize = source.fontSize
 		this._fontFamily = source.fontFamily
 		this._fill = source.fill
 		this._stroke = source.stroke
 		this._textBackgroundColor = source.textBackgroundColor
-		// 设置轨道信息
 		this.frameCount = 180
 		this.start = currentFrame
 		this.end = this.start + this.frameCount
@@ -89,33 +87,22 @@ export class TextTrack extends BaseTrack {
 			fontSize: this.fontSize,
 			fontFamily: this.fontFamily
 		})
-		// 计算文本宽高
 		this.height = height
 		this.width = width
 	}
 
-	// 绘制圆角矩形
 	drawRoundRect(
 		ctx: CanvasContext,
 		{ x, y, width, height, radius, color, borderColor, borderWidth }: DrawRoundRectOptions
 	) {
-		// 开始一个新的绘图路径
 		ctx.beginPath()
-		// 设置填充色
 		ctx.fillStyle = color
-		// 画笔移动至左上角圆弧起点
 		ctx.moveTo(x + radius, y)
-		// 绘制右上角
 		ctx.arcTo(x + width, y, x + width, y + height, radius)
-		// 绘制右下角
 		ctx.arcTo(x + width, y + height, x, y + height, radius)
-		// 绘制左下角
 		ctx.arcTo(x, y + height, x, y, radius)
-		// 绘制左上角
 		ctx.arcTo(x, y, x + width, y, radius)
-		// 闭合路径
 		ctx.closePath()
-		// ctx.scale(scale / 100, scale / 100)
 		if (color) {
 			ctx.fillStyle = color
 			ctx.fill()
@@ -128,7 +115,6 @@ export class TextTrack extends BaseTrack {
 		}
 	}
 
-	// 绘制文本
 	async draw(ctx: CanvasContext, { width, height }: Size) {
 		const padding = 4
 		const radius = 4
@@ -149,10 +135,8 @@ export class TextTrack extends BaseTrack {
 
 		await document.fonts.load(font)
 
-		// 多行切割
 		const lines = text.split('\n')
 		const lineHeight = size * 1.2
-		// 计算文本最大宽度和高度
 		const textWidth = Math.max(...lines.map(line => ctx.measureText(line).width))
 		const textHeight = lines.length * lineHeight
 
@@ -182,7 +166,6 @@ export class TextTrack extends BaseTrack {
 		return Promise.resolve()
 	}
 
-	// 生成合成对象
 	async combine(playerSize?: Size, outputRatio?: number) {
 		outputRatio = outputRatio ?? 1
 
@@ -197,12 +180,8 @@ export class TextTrack extends BaseTrack {
 		await clip.ready
 		const spr = new OffscreenSprite(clip)
 
-		const baseFps = 30
-		const UnitFrame2μs = 1e6 / baseFps
-
-		spr.time = { offset: this.start * UnitFrame2μs, duration: this.frameCount * UnitFrame2μs }
-		spr.rect.w = this.drawWidth * outputRatio
-		spr.rect.h = this.drawHeight * outputRatio
+		this.setSpriteTime(spr, this.frameCount)
+		this.setSpriteSize(spr, outputRatio)
 		if (playerSize) {
 			spr.rect.x = this.getDrawX(playerSize.width) * outputRatio
 			spr.rect.y = this.getDrawY(playerSize.height) * outputRatio

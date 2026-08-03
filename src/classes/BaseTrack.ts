@@ -1,16 +1,17 @@
 import { uniqueId } from 'lodash-es'
+import type { OffscreenSprite } from '@webav/av-cliper'
 import type { ResourceType, Size } from '@/types'
+import { frameToSecond, unitFrame2μs } from '@/constants/track'
+import { containFit } from '@/utils/math'
 
 export default abstract class BaseTrack {
 	id: string
 	type: ResourceType
 	name: string
 
-	// 资源信息
 	source: any
 	format: string = ''
 
-	// 绘制信息
 	width: number = 0
 	height: number = 0
 	scale: number = 100
@@ -18,14 +19,14 @@ export default abstract class BaseTrack {
 	centerX: number = 0
 	centerY: number = 0
 
-	// 轨道信息
 	frameCount: number = 0
 	start: number = 0
 	end: number = 0
 
-	// 剪裁信息
 	offsetL: number = 0
 	offsetR: number = 0
+
+	audio: HTMLAudioElement | null = null
 
 	constructor(type: ResourceType, name: string) {
 		this.id = uniqueId()
@@ -50,15 +51,48 @@ export default abstract class BaseTrack {
 	}
 
 	resize(size: Size): void {
-		let scale = 1
-		if (this.width > size.width) {
-			scale = size.width / this.width
-		}
-		if (this.height > size.height) {
-			scale = Math.min(scale, size.height / this.height)
-		}
+		const scale = containFit({ width: this.width, height: this.height }, size)
 		this.width *= scale
 		this.height *= scale
+	}
+
+	play(cutFrame: number): void {
+		const url = this.source?.url
+		if (!url) return
+		if (!this.audio) {
+			this.audio = new Audio(url)
+		}
+		if (this.audio?.paused) {
+			this.audio.currentTime = frameToSecond(cutFrame - this.start - this.offsetL)
+			this.audio.play()
+		}
+	}
+
+	pause(): void {
+		if (this.audio && !this.audio.paused) {
+			this.audio.pause()
+		}
+	}
+
+	setSpriteTime(spr: OffscreenSprite, durationFrames?: number): void {
+		const duration = durationFrames ?? this.end - this.start
+		const u = unitFrame2μs()
+		spr.time = {
+			offset: this.start * u,
+			duration: duration * u
+		}
+	}
+
+	setSpriteRect(spr: OffscreenSprite, playerSize: Size, outputRatio: number): void {
+		spr.rect.x = this.getDrawX(playerSize.width) * outputRatio
+		spr.rect.y = this.getDrawY(playerSize.height) * outputRatio
+		spr.rect.w = this.drawWidth * outputRatio
+		spr.rect.h = this.drawHeight * outputRatio
+	}
+
+	setSpriteSize(spr: OffscreenSprite, outputRatio: number): void {
+		spr.rect.w = this.drawWidth * outputRatio
+		spr.rect.h = this.drawHeight * outputRatio
 	}
 
 	abstract draw(ctx: CanvasRenderingContext2D, size: Size, frameIndex: number): Promise<void>

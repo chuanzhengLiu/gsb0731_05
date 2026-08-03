@@ -9,6 +9,7 @@
 	import { AudioTrack } from '@/classes'
 	import { createFileWriter } from '@/utils'
 	import { type Resource } from '@/types'
+	import { getFps } from '@/constants/track'
 
 	const globalStore = useGlobalStore()
 	const trackStore = useTrackStore()
@@ -65,7 +66,8 @@
 
 		const com = new Combinator({
 			...outputSize,
-			bgColor: 'black'
+			bgColor: 'black',
+			fps: getFps()
 		})
 
 		await Promise.all(

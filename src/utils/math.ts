@@ -1,3 +1,16 @@
+import type { Size } from '@/types'
+
+export function containFit(source: Size, target: Size): number {
+	let scale = 1
+	if (source.width > target.width) {
+		scale = target.width / source.width
+	}
+	if (source.height > target.height) {
+		scale = Math.min(scale, target.height / source.height)
+	}
+	return scale
+}
+
 /**
  * 均匀采样
  * @param array
